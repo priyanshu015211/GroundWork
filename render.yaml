@@ -1,0 +1,24 @@
+# GroundWork: public, no-cost, demo-only deployment on Render.
+# Place this file at the repository root alongside Dockerfile.
+services:
+  - type: web
+    name: groundwork-research-studio
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      # The existing Dockerfile binds Uvicorn to port 8080.
+      - key: PORT
+        value: "8080"
+      # Recruiter-facing demos don't require or expose paid provider credentials.
+      - key: GROUNDWORK_ALLOW_LIVE
+        value: "false"
+      - key: GROUNDWORK_SECURE_COOKIE
+        value: "true"
+      # Free Render instances have ephemeral storage; history can reset.
+      - key: GROUNDWORK_DATA_DIR
+        value: /data

@@ -1,0 +1,522 @@
+[
+  {
+    "id": "rag-vs-finetuning",
+    "title": "RAG or fine-tuning?",
+    "topic": "Should a customer-support assistant use RAG, fine-tuning, or both?",
+    "description": "Separate fresh knowledge from learned behavior, then decide what to measure.",
+    "tags": [
+      "Applied AI",
+      "System design"
+    ],
+    "source_count": 4,
+    "estimated_seconds": 3,
+    "questions": [
+      {
+        "id": "q1",
+        "text": "How should the assistant use changing product knowledge?",
+        "rationale": "A support answer can become stale when policies or product details change.",
+        "status": "answered"
+      },
+      {
+        "id": "q2",
+        "text": "When does task-specific tuning add value?",
+        "rationale": "Knowledge freshness and response behavior are different design needs.",
+        "status": "answered"
+      },
+      {
+        "id": "q3",
+        "text": "Which configuration performs best on our support tickets?",
+        "rationale": "The final choice needs a representative evaluation set.",
+        "status": "partial"
+      }
+    ],
+    "sources": [
+      {
+        "id": "s1",
+        "title": "Microsoft guidance: RAG and changing knowledge",
+        "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/retrieval-augmented-generation",
+        "domain": "learn.microsoft.com",
+        "excerpt": "private or frequently changing data.",
+        "retrieved_at": "2026-12-13",
+        "kind": "documentation"
+      },
+      {
+        "id": "s2",
+        "title": "Google guidance: supervised tuning and labeled examples",
+        "url": "https://docs.cloud.google.com/gemini/platform/models/capabilities/tuning/supervised-tuning",
+        "domain": "docs.cloud.google.com",
+        "excerpt": "well-defined task with available labeled data.",
+        "retrieved_at": "2026-12-13",
+        "kind": "documentation"
+      },
+      {
+        "id": "s3",
+        "title": "Microsoft guidance: evaluating retrieval and answers",
+        "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/evaluation-evaluators/rag-evaluators",
+        "domain": "learn.microsoft.com",
+        "excerpt": "Process evaluation assesses the quality of the document retrieval step",
+        "retrieved_at": "2026-12-13",
+        "kind": "documentation"
+      },
+      {
+        "id": "s4",
+        "title": "Microsoft learning module: combining optimization approaches",
+        "url": "https://learn.microsoft.com/en-us/training/modules/optimize-generative-ai-model-performance/",
+        "domain": "learn.microsoft.com",
+        "excerpt": "when to combine these approaches.",
+        "retrieved_at": "2026-12-13",
+        "kind": "documentation"
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "text": "Microsoft recommends RAG for answers that depend on private or frequently updated information.",
+        "source_id": "s1",
+        "quote": "private or frequently changing data.",
+        "question_id": "q1",
+        "evidence_status": "verified",
+        "reason": "The quoted text appears in the saved source excerpt. This is a presence check, not a truth or entailment judgment."
+      },
+      {
+        "id": "c2",
+        "text": "Google describes supervised tuning as suitable for a defined task supported by labeled training examples.",
+        "source_id": "s2",
+        "quote": "well-defined task with available labeled data.",
+        "question_id": "q2",
+        "evidence_status": "verified",
+        "reason": "The quoted text appears in the saved source excerpt. This is a presence check, not a truth or entailment judgment."
+      },
+      {
+        "id": "c3",
+        "text": "Microsoft separates retrieval-process evaluation from evaluation of the final generated answer.",
+        "source_id": "s3",
+        "quote": "Process evaluation assesses the quality of the document retrieval step",
+        "question_id": "q3",
+        "evidence_status": "verified",
+        "reason": "The quoted text appears in the saved source excerpt. This is a presence check, not a truth or entailment judgment."
+      },
+      {
+        "id": "c4",
+        "text": "Microsoft presents prompting, RAG, and tuning as approaches that can be combined.",
+        "source_id": "s4",
+        "quote": "when to combine these approaches.",
+        "question_id": "q2",
+        "evidence_status": "verified",
+        "reason": "The quoted text appears in the saved source excerpt. This is a presence check, not a truth or entailment judgment."
+      }
+    ],
+    "gaps": [
+      "No representative support-ticket dataset was evaluated, so these sources cannot identify a winning configuration for this product.",
+      "Latency, token use, retrieval access controls, and maintenance effort still need measurement in the intended deployment."
+    ],
+    "contradictions": [
+      {
+        "title": "Tradeoff: Fresh knowledge and consistent behavior",
+        "detail": "This is a complementary-design tradeoff, not a disagreement between sources. Retrieval supplies relevant current material; tuning can adapt behavior from labeled examples. A combined system needs evidence that both additions are useful.",
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c4"
+        ]
+      }
+    ],
+    "report": {
+      "title": "Start with grounded support answers",
+      "summary": "Recommended starting point: a retrieval-backed assistant for changing support content. Add tuning when a measured behavioral problem remains and suitable labeled examples exist. This is a design recommendation, not a tested performance result.",
+      "sections": [
+        {
+          "heading": "Make changing knowledge retrievable",
+          "paragraphs": [
+            {
+              "text": "For a support assistant whose answers depend on product documentation and policies, start by retrieving the relevant material at answer time. This follows Microsoft’s guidance for private or changing knowledge; it does not make every generated answer correct.",
+              "claim_ids": [
+                "c1"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Treat tuning as a separate decision",
+          "paragraphs": [
+            {
+              "text": "Consider supervised tuning when the task is well specified and good labeled examples are available. A practical decision rule is to add it only after evaluation identifies behavior that prompting and retrieval do not address. The sources support combining approaches; they do not say every support assistant needs both.",
+              "claim_ids": [
+                "c2",
+                "c4"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Evaluate the whole answer path",
+          "paragraphs": [
+            {
+              "text": "Test retrieval quality separately from the final response. A useful product evaluation should distinguish missing evidence from a model that ignores or misuses good evidence. The present demo contains no measured comparison, so the best configuration for a particular support workload remains open.",
+              "claim_ids": [
+                "c3"
+              ]
+            }
+          ]
+        }
+      ],
+      "limitations": [
+        "This is a curated documentation-based comparison, not an experiment on customer data.",
+        "The brief source excerpts establish provenance but omit much of the original pages’ context.",
+        "No claim is made that RAG or fine-tuning eliminates hallucinations."
+      ],
+      "markdown": ""
+    },
+    "warnings": [
+      "Curated demo: this run replays fixed, sourced examples. It performs no live searches or model calls.",
+      "Quote matching checks whether a quoted passage exists in the saved excerpt; it does not establish that the passage proves the claim or is true."
+    ]
+  },
+  {
+    "id": "sqlite-vs-postgres",
+    "title": "When to outgrow SQLite",
+    "topic": "When should a growing web application move from SQLite to PostgreSQL?",
+    "description": "Reason about write contention, deployment shape, and the evidence needed to migrate.",
+    "tags": [
+      "Backend",
+      "Architecture"
+    ],
+    "source_count": 4,
+    "estimated_seconds": 3,
+    "questions": [
+      {
+        "id": "q1",
+        "text": "What concurrency limits matter in SQLite?",
+        "rationale": "Traffic alone is less informative than the database work each request performs.",
+        "status": "answered"
+      },
+      {
+        "id": "q2",
+        "text": "What changes with PostgreSQL’s architecture?",
+        "rationale": "Moving to a database server changes concurrency and application deployment.",
+        "status": "answered"
+      },
+      {
+        "id": "q3",
+        "text": "Has this application reached its migration trigger?",
+        "rationale": "A migration decision needs observed workload and operational requirements.",
+        "status": "partial"
+      }
+    ],
+    "sources": [
+      {
+        "id": "s1",
+        "title": "SQLite guidance: choosing the right database",
+        "url": "https://www.sqlite.org/whentouse.html",
+        "domain": "www.sqlite.org",
+        "excerpt": "SQLite only supports one writer at a time per database file.",
+        "retrieved_at": "2026-12-13",
+        "kind": "documentation"
+      },
+      {
+        "id": "s2",
+        "title": "SQLite guidance: WAL concurrency",
+        "url": "https://www.sqlite.org/wal.html",
+        "domain": "www.sqlite.org",
+        "excerpt": "readers do not block writers",
+        "retrieved_at": "2026-12-13",
+        "kind": "documentation"
+      },
+      {
+        "id": "s3",
+        "title": "PostgreSQL guidance: snapshot-based concurrency",
+        "url": "https://www.postgresql.org/docs/current/mvcc-intro.html",
+        "domain": "www.postgresql.org",
+        "excerpt": "each SQL statement sees a snapshot of data",
+        "retrieved_at": "2026-12-13",
+        "kind": "documentation"
+      },
+      {
+        "id": "s4",
+        "title": "PostgreSQL guidance: client and server architecture",
+        "url": "https://www.postgresql.org/docs/current/tutorial-arch.html",
+        "domain": "www.postgresql.org",
+        "excerpt": "PostgreSQL uses a client/server model.",
+        "retrieved_at": "2026-12-13",
+        "kind": "documentation"
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "text": "SQLite serializes writes within a database file; overlapping write demand therefore matters when choosing a database.",
+        "source_id": "s1",
+        "quote": "SQLite only supports one writer at a time per database file.",
+        "question_id": "q1",
+        "evidence_status": "verified",
+        "reason": "The quoted text appears in the saved source excerpt. This is a presence check, not a truth or entailment judgment."
+      },
+      {
+        "id": "c2",
+        "text": "SQLite WAL allows readers and a writer to make progress concurrently, without making multiple writers simultaneous.",
+        "source_id": "s2",
+        "quote": "readers do not block writers",
+        "question_id": "q1",
+        "evidence_status": "verified",
+        "reason": "The quoted text appears in the saved source excerpt. This is a presence check, not a truth or entailment judgment."
+      },
+      {
+        "id": "c3",
+        "text": "PostgreSQL uses multiversion concurrency control so statements work with a database snapshot.",
+        "source_id": "s3",
+        "quote": "each SQL statement sees a snapshot of data",
+        "question_id": "q2",
+        "evidence_status": "verified",
+        "reason": "The quoted text appears in the saved source excerpt. This is a presence check, not a truth or entailment judgment."
+      },
+      {
+        "id": "c4",
+        "text": "PostgreSQL separates client applications from the database server, including deployment on different hosts.",
+        "source_id": "s4",
+        "quote": "PostgreSQL uses a client/server model.",
+        "question_id": "q2",
+        "evidence_status": "verified",
+        "reason": "The quoted text appears in the saved source excerpt. This is a presence check, not a truth or entailment judgment."
+      }
+    ],
+    "gaps": [
+      "No workload traces, write-transaction timings, or contention measurements were provided.",
+      "Backup, recovery, hosting costs, and migration rehearsal are outside this small source set."
+    ],
+    "contradictions": [
+      {
+        "title": "Tradeoff: Read/write overlap versus concurrent writers",
+        "detail": "WAL’s reader/writer concurrency does not contradict SQLite’s single-writer limit. These statements describe different kinds of overlap; treating them as equivalent would lead to the wrong migration decision.",
+        "claim_ids": [
+          "c1",
+          "c2"
+        ]
+      }
+    ],
+    "report": {
+      "title": "Migrate for a demonstrated requirement",
+      "summary": "A growing user count is not a migration rule. Investigate write contention and deployment needs first. PostgreSQL is a candidate when the application requires a shared server architecture or concurrency that its current design cannot accommodate.",
+      "sections": [
+        {
+          "heading": "Measure the kind of contention",
+          "paragraphs": [
+            {
+              "text": "SQLite permits one writer per database file. WAL lets reading overlap with writing, but it does not remove that single-writer boundary. The design implication is to inspect write demand and transaction duration before interpreting database contention as a general traffic problem.",
+              "claim_ids": [
+                "c1",
+                "c2"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Choose a deployment model deliberately",
+          "paragraphs": [
+            {
+              "text": "PostgreSQL provides a distinct server that accepts client connections and uses MVCC for snapshot-based access. These are architectural reasons to evaluate it for a shared application database; they are not a benchmark proving that every query will become faster.",
+              "claim_ids": [
+                "c3",
+                "c4"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Set a workload-specific migration trigger",
+          "paragraphs": [
+            {
+              "text": "Use observed contention and the need for a database server as decision inputs. This demo cannot establish whether an application has crossed that threshold because it contains documentation, not a load test. Keep the recommendation conditional until the workload has been measured.",
+              "claim_ids": [
+                "c1",
+                "c4"
+              ]
+            }
+          ]
+        }
+      ],
+      "limitations": [
+        "This comparison is about architecture, not a SQLite-versus-PostgreSQL performance benchmark.",
+        "MVCC does not mean all operations are lock-free or every transaction avoids conflicts.",
+        "A production decision also needs operational and recovery requirements that were not evaluated here."
+      ],
+      "markdown": ""
+    },
+    "warnings": [
+      "Curated demo: this run replays fixed, sourced examples. It performs no live searches or model calls.",
+      "Quote matching checks whether a quoted passage exists in the saved excerpt; it does not establish that the passage proves the claim or is true."
+    ]
+  },
+  {
+    "id": "agents-vs-workflows",
+    "title": "Does this need an agent?",
+    "topic": "When should a product use an AI agent instead of a predefined workflow?",
+    "description": "Choose useful autonomy, expose its tradeoffs, and keep the loop measurable.",
+    "tags": [
+      "Agentic AI",
+      "Product engineering"
+    ],
+    "source_count": 4,
+    "estimated_seconds": 3,
+    "questions": [
+      {
+        "id": "q1",
+        "text": "Is the next action known in advance or chosen from results?",
+        "rationale": "Control flow is a more useful distinction than the number of model calls.",
+        "status": "answered"
+      },
+      {
+        "id": "q2",
+        "text": "How should an autonomous loop be bounded?",
+        "rationale": "A dynamic process still needs an explicit stopping condition.",
+        "status": "answered"
+      },
+      {
+        "id": "q3",
+        "text": "Does autonomy improve this product’s outcomes enough to justify it?",
+        "rationale": "A product-specific comparison needs representative tasks and observed results.",
+        "status": "partial"
+      }
+    ],
+    "sources": [
+      {
+        "id": "s1",
+        "title": "Anthropic guidance: choosing workflows or agents",
+        "url": "https://www.anthropic.com/research/building-effective-agents",
+        "domain": "www.anthropic.com",
+        "excerpt": "workflows offer predictability and consistency for well-defined tasks",
+        "retrieved_at": "2026-12-13",
+        "kind": "engineering article"
+      },
+      {
+        "id": "s2",
+        "title": "LangChain guidance: dynamic agent control",
+        "url": "https://docs.langchain.com/oss/python/langgraph/workflows-agents",
+        "domain": "docs.langchain.com",
+        "excerpt": "Agents are dynamic and define their own processes",
+        "retrieved_at": "2026-12-13",
+        "kind": "documentation"
+      },
+      {
+        "id": "s3",
+        "title": "Anthropic guidance: evaluating agent tools",
+        "url": "https://www.anthropic.com/research/writing-tools-for-agents",
+        "domain": "www.anthropic.com",
+        "excerpt": "Create and run comprehensive evaluations of your tools with agents",
+        "retrieved_at": "2026-12-13",
+        "kind": "engineering article"
+      },
+      {
+        "id": "s4",
+        "title": "Microsoft guidance: limiting agent iterations",
+        "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/ai-agent-design-patterns",
+        "domain": "learn.microsoft.com",
+        "excerpt": "To guard against infinite tool-call loops, set iteration limits.",
+        "retrieved_at": "2026-12-13",
+        "kind": "architecture guidance"
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "text": "Anthropic recommends workflows for tasks that benefit from a predictable, defined sequence.",
+        "source_id": "s1",
+        "quote": "workflows offer predictability and consistency for well-defined tasks",
+        "question_id": "q1",
+        "evidence_status": "verified",
+        "reason": "The quoted text appears in the saved source excerpt. This is a presence check, not a truth or entailment judgment."
+      },
+      {
+        "id": "c2",
+        "text": "LangChain distinguishes agents by their ability to choose their own process dynamically.",
+        "source_id": "s2",
+        "quote": "Agents are dynamic and define their own processes",
+        "question_id": "q1",
+        "evidence_status": "verified",
+        "reason": "The quoted text appears in the saved source excerpt. This is a presence check, not a truth or entailment judgment."
+      },
+      {
+        "id": "c3",
+        "text": "Anthropic recommends evaluating tools together with the agents that use them.",
+        "source_id": "s3",
+        "quote": "Create and run comprehensive evaluations of your tools with agents",
+        "question_id": "q3",
+        "evidence_status": "verified",
+        "reason": "The quoted text appears in the saved source excerpt. This is a presence check, not a truth or entailment judgment."
+      },
+      {
+        "id": "c4",
+        "text": "Microsoft recommends iteration limits to bound repeating tool-call loops.",
+        "source_id": "s4",
+        "quote": "To guard against infinite tool-call loops, set iteration limits.",
+        "question_id": "q2",
+        "evidence_status": "verified",
+        "reason": "The quoted text appears in the saved source excerpt. This is a presence check, not a truth or entailment judgment."
+      }
+    ],
+    "gaps": [
+      "The sources do not provide an evaluation of this product, so there is no measured benefit from adding autonomy.",
+      "No real tool failures, task-completion rates, or user acceptance results were collected in this demo."
+    ],
+    "contradictions": [
+      {
+        "title": "Tradeoff: Predictable paths and adaptive control",
+        "detail": "The guidance is conditional rather than contradictory. A stable sequence favors a workflow; deciding the next useful action from intermediate results can justify an agent. The product still needs evaluation to show that the extra freedom helps.",
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3"
+        ]
+      }
+    ],
+    "report": {
+      "title": "Earn autonomy with a measurable need",
+      "summary": "Use a predefined workflow when the useful steps are known. Consider an agent when intermediate results should determine the next action, then bound the loop and evaluate the complete behavior. More model calls alone do not demonstrate better engineering.",
+      "sections": [
+        {
+          "heading": "Choose control flow from the task",
+          "paragraphs": [
+            {
+              "text": "For a stable process such as classify, retrieve, and draft, a workflow offers an understandable execution path. Dynamic control becomes relevant when the next useful action cannot be chosen ahead of time. That distinction supports a conditional choice, not a universal preference for agents.",
+              "claim_ids": [
+                "c1",
+                "c2"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Make the stopping rule explicit",
+          "paragraphs": [
+            {
+              "text": "An agent loop should have an iteration limit as well as a task-oriented completion condition. For this project, bounded research rounds are a concrete way to expose the limit to a user. That application is an implementation decision inspired by the source, not a claim that a fixed limit guarantees a useful answer.",
+              "claim_ids": [
+                "c4"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Evaluate the behavior, including tool use",
+          "paragraphs": [
+            {
+              "text": "Evaluate representative tasks with the agent and its tools together. Inspect whether tool choices and results help complete the task, then compare the behavior with a simpler baseline. The present documentation review supplies design criteria, but no performance evidence that autonomy wins for a particular product.",
+              "claim_ids": [
+                "c3"
+              ]
+            }
+          ]
+        }
+      ],
+      "limitations": [
+        "The brief snapshots are architectural guidance, not a model-quality benchmark.",
+        "The Anthropic workflow article was originally published in 2024; this demo uses its general design distinction rather than treating its tooling list as current recommendations.",
+        "Iteration limits control work, but do not establish semantic correctness or task success."
+      ],
+      "markdown": ""
+    },
+    "warnings": [
+      "Curated demo: this run replays fixed, sourced examples. It performs no live searches or model calls.",
+      "Quote matching checks whether a quoted passage exists in the saved excerpt; it does not establish that the passage proves the claim or is true."
+    ]
+  }
+]

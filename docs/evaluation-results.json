@@ -1,0 +1,98 @@
+{
+  "description": "Executed offline checks of curated evidence, citation integrity, and adversarial input handling.",
+  "cases": [
+    {
+      "name": "Fixture: RAG or fine-tuning?",
+      "category": "Fixtures",
+      "passed": true,
+      "detail": "4 sources and 4 claims checked; quoted passages, question references, report references, and demo disclosures are consistent."
+    },
+    {
+      "name": "Fixture: When to outgrow SQLite",
+      "category": "Fixtures",
+      "passed": true,
+      "detail": "4 sources and 4 claims checked; quoted passages, question references, report references, and demo disclosures are consistent."
+    },
+    {
+      "name": "Fixture: Does this need an agent?",
+      "category": "Fixtures",
+      "passed": true,
+      "detail": "4 sources and 4 claims checked; quoted passages, question references, report references, and demo disclosures are consistent."
+    },
+    {
+      "name": "Fabricated quote is rejected",
+      "category": "Evidence integrity",
+      "passed": true,
+      "detail": "A forged quote is rejected even when its incoming evidence_status says verified."
+    },
+    {
+      "name": "Quote attributed to the wrong source is rejected",
+      "category": "Evidence integrity",
+      "passed": true,
+      "detail": "A real quote from one source is not accepted when attributed to a different source."
+    },
+    {
+      "name": "Missing source is rejected",
+      "category": "Evidence integrity",
+      "passed": true,
+      "detail": "A claim cannot match evidence without a known source record."
+    },
+    {
+      "name": "Unknown research question is rejected",
+      "category": "Reference integrity",
+      "passed": true,
+      "detail": "A claim cannot silently attach to a research question that was never planned."
+    },
+    {
+      "name": "Duplicate evidence IDs cannot change attribution",
+      "category": "Reference integrity",
+      "passed": true,
+      "detail": "Ambiguous claim and source identifiers are rejected, so citation lookup cannot change attribution."
+    },
+    {
+      "name": "Invented report citation is rejected",
+      "category": "Report integrity",
+      "passed": true,
+      "detail": "The report validator rejects references that are absent from the evidence ledger."
+    },
+    {
+      "name": "Uncited report paragraph is rejected",
+      "category": "Report integrity",
+      "passed": true,
+      "detail": "A report section cannot pass the citation check with an uncited paragraph."
+    },
+    {
+      "name": "Unmatched evidence cannot support a report citation",
+      "category": "Report integrity",
+      "passed": true,
+      "detail": "A known claim ID is insufficient when its quoted evidence has failed verification."
+    },
+    {
+      "name": "Unsafe source links are rejected",
+      "category": "Source safety",
+      "passed": true,
+      "detail": "Executable schemes, local addresses, embedded credentials, and markup-bearing URLs are rejected. This is URL syntax screening, not DNS or destination-content verification."
+    },
+    {
+      "name": "Text normalization preserves the presence requirement",
+      "category": "Evidence integrity",
+      "passed": true,
+      "detail": "Formatting whitespace is normalized while a genuinely absent passage remains unmatched."
+    },
+    {
+      "name": "Open research questions reduce coverage",
+      "category": "Metric scope",
+      "passed": true,
+      "detail": "A partially answered plan question reduces coverage even when every quote matches."
+    },
+    {
+      "name": "Quote presence is distinct from factual support",
+      "category": "Metric scope",
+      "passed": true,
+      "detail": "Scope demonstration: the real quote still matches despite the unsupported interpretation. A match is therefore not semantic entailment or fact checking."
+    }
+  ],
+  "passed": 15,
+  "total": 15,
+  "scope": "Offline fixture and adversarial provenance checks only. Passing results do not measure model accuracy, factual truth, semantic entailment, retrieval quality, or performance on unseen research questions."
+}

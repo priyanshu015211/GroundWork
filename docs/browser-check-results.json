@@ -1,0 +1,152 @@
+{
+  "passed": 24,
+  "total": 24,
+  "cases": [
+    {
+      "name": "Desktop homepage",
+      "passed": true,
+      "detail": "Production build loads at 1440px with three real demo options"
+    },
+    {
+      "name": "desktop demo rag-vs-finetuning",
+      "passed": true,
+      "detail": {
+        "sources": 4,
+        "claims": 4,
+        "coverage": 0.6666666666666666
+      }
+    },
+    {
+      "name": "desktop evidence flow rag-vs-finetuning",
+      "passed": true,
+      "detail": "Citation drawer, exact quote, filters, source references, graph edges/node navigation, activity"
+    },
+    {
+      "name": "Real report downloads",
+      "passed": true,
+      "detail": "Markdown, printable HTML and full JSON downloaded and their contents verified"
+    },
+    {
+      "name": "desktop demo sqlite-vs-postgres",
+      "passed": true,
+      "detail": {
+        "sources": 4,
+        "claims": 4,
+        "coverage": 0.6666666666666666
+      }
+    },
+    {
+      "name": "desktop evidence flow sqlite-vs-postgres",
+      "passed": true,
+      "detail": "Citation drawer, exact quote, filters, source references, graph edges/node navigation, activity"
+    },
+    {
+      "name": "desktop demo agents-vs-workflows",
+      "passed": true,
+      "detail": {
+        "sources": 4,
+        "claims": 4,
+        "coverage": 0.6666666666666666
+      }
+    },
+    {
+      "name": "desktop evidence flow agents-vs-workflows",
+      "passed": true,
+      "detail": "Citation drawer, exact quote, filters, source references, graph edges/node navigation, activity"
+    },
+    {
+      "name": "desktop evaluation",
+      "passed": true,
+      "detail": "15/15 real deterministic cases visible, boundary disclosure present"
+    },
+    {
+      "name": "History persists across reload",
+      "passed": true,
+      "detail": "Three runs restored from SQLite and a completed report reopened"
+    },
+    {
+      "name": "desktop disabled live setup",
+      "passed": true,
+      "detail": "Live submission disabled, connection guidance and settings open correctly"
+    },
+    {
+      "name": "Delete completed run",
+      "passed": true,
+      "detail": "Confirmation removes only the selected run from UI and persisted history"
+    },
+    {
+      "name": "Browser-session isolation",
+      "passed": true,
+      "detail": "A separate browser context cannot see the desktop history"
+    },
+    {
+      "name": "mobile demo rag-vs-finetuning",
+      "passed": true,
+      "detail": {
+        "sources": 4,
+        "claims": 4,
+        "coverage": 0.6666666666666666
+      }
+    },
+    {
+      "name": "mobile evidence flow rag-vs-finetuning",
+      "passed": true,
+      "detail": "Citation drawer, exact quote, filters, source references, graph edges/node navigation, activity"
+    },
+    {
+      "name": "mobile demo sqlite-vs-postgres",
+      "passed": true,
+      "detail": {
+        "sources": 4,
+        "claims": 4,
+        "coverage": 0.6666666666666666
+      }
+    },
+    {
+      "name": "mobile evidence flow sqlite-vs-postgres",
+      "passed": true,
+      "detail": "Citation drawer, exact quote, filters, source references, graph edges/node navigation, activity"
+    },
+    {
+      "name": "mobile demo agents-vs-workflows",
+      "passed": true,
+      "detail": {
+        "sources": 4,
+        "claims": 4,
+        "coverage": 0.6666666666666666
+      }
+    },
+    {
+      "name": "mobile evidence flow agents-vs-workflows",
+      "passed": true,
+      "detail": "Citation drawer, exact quote, filters, source references, graph edges/node navigation, activity"
+    },
+    {
+      "name": "mobile evaluation",
+      "passed": true,
+      "detail": "15/15 real deterministic cases visible, boundary disclosure present"
+    },
+    {
+      "name": "mobile disabled live setup",
+      "passed": true,
+      "detail": "Live submission disabled, connection guidance and settings open correctly"
+    },
+    {
+      "name": "Mobile navigation and history",
+      "passed": true,
+      "detail": "390px navigation works; three mobile runs remain isolated from desktop runs"
+    },
+    {
+      "name": "Simulated API error presentation",
+      "passed": true,
+      "detail": "Injected 503 is shown in the research dialog, without fake success, and retry remains possible"
+    },
+    {
+      "name": "Browser console and application responses",
+      "passed": true,
+      "detail": "No uncaught page errors or unexpected failed HTTP responses"
+    }
+  ],
+  "pageErrors": [],
+  "badResponses": []
+}

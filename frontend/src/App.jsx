@@ -6,6 +6,7 @@ import ResearchDialog, { SettingsDialog } from './components/ResearchDialog.jsx'
 import Workspace, { Welcome } from './components/Workspace.jsx';
 import History from './components/History.jsx';
 import Evaluation from './components/Evaluation.jsx';
+import CommandPalette from './components/CommandPalette.jsx';
 
 const NAV = [['workspace', 'Workspace', 'grid'], ['history', 'Research history', 'clock'], ['evaluation', 'Evaluation', 'shield']];
 
@@ -24,10 +25,26 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [tokenPresent, setTokenPresent] = useState(false);
   const [howOpen, setHowOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [focusMode, setFocusMode] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [toast, setToast] = useState(null);
   const loadSequence = useRef(0);
+
+  useEffect(() => {
+    const quickActions = (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        // Do not stack dialogs on top of research, settings, or delete confirmations.
+        if (document.querySelector('[role=dialog]') && !document.querySelector('.command-modal')) return;
+        event.preventDefault();
+        setCommandOpen((open) => !open);
+      }
+    };
+    document.addEventListener('keydown', quickActions);
+    return () => document.removeEventListener('keydown', quickActions);
+  }, []);
+  useEffect(() => { if (page !== 'workspace' || !run) setFocusMode(false); }, [page, run?.id]);
 
   const notify = useCallback((message, tone = 'success') => setToast({ message, tone }), []);
   useEffect(() => { if (!toast) return; const timeout = setTimeout(() => setToast(null), 6500); return () => clearTimeout(timeout); }, [toast]);
@@ -76,6 +93,7 @@ export default function App() {
   const closeDelete = useCallback(() => setDeleteTarget(null), []);
 
   function navigate(next) { setPage(next); setMobileMenu(false); window.scrollTo({ top: 0, behavior: 'instant' }); }
+  function navigateOverview(next) { if (next === 'workspace') setRun(null); navigate(next); }
   function startNew(exampleId = '') { setInitialExample(typeof exampleId === 'string' ? exampleId : ''); setNewResearch(true); }
 
   async function openRun(id) {
@@ -123,21 +141,22 @@ export default function App() {
   async function reconnectRun() { try { setRun(await api.run(run.id)); setPollingError(''); } catch (err) { setPollingError(errorMessage(err)); } }
   function saveToken(value) { setOwnerToken(value); setTokenPresent(hasOwnerToken()); }
 
-  return <div className="app-shell">
+  return <div className={`app-shell ${focusMode ? 'focus-mode' : ''}`}>
     <a className="skip-link" href="#main-content">Skip to main content</a>
     {mobileMenu && <button className="sidebar-backdrop" onClick={() => setMobileMenu(false)} aria-label="Close navigation" />}
     <aside className={`sidebar ${mobileMenu ? 'sidebar-open' : ''}`}>
       <button className="brand-link" onClick={() => { setRun(null); navigate('workspace'); }} aria-label="GroundWork home"><Logo /></button>
-      <div className="workspace-label"><span className="workspace-symbol">G</span><div><strong>Personal workspace</strong><span>Research studio</span></div><span className="workspace-dot" /></div>
+      <div className="workspace-label"><span className="workspace-symbol">G</span><div><strong>Research studio</strong><span>Your evidence workspace</span></div><span className="workspace-dot" /></div>
       <span className="nav-label">WORKSPACE</span>
-      <nav aria-label="Main navigation">{NAV.map(([key, label, icon]) => <button key={key} className={`nav-item ${page === key ? 'active' : ''}`} aria-current={page === key ? 'page' : undefined} onClick={() => navigate(key)}><Icon name={icon} size={19} /><span>{label}</span>{key === 'history' && runs.length > 0 && <span className="nav-count">{runs.length}</span>}{key === 'workspace' && page === key && <span className="nav-active-dot" />}</button>)}</nav>
+      <nav aria-label="Main navigation">{NAV.map(([key, label, icon]) => <button key={key} className={`nav-item ${page === key ? 'active' : ''}`} aria-current={page === key ? 'page' : undefined} onClick={() => navigateOverview(key)}><Icon name={icon} size={19} /><span>{label}</span>{key === 'history' && runs.length > 0 && <span className="nav-count">{runs.length}</span>}{key === 'workspace' && page === key && <span className="nav-active-dot" />}</button>)}</nav>
       {runs.length > 0 && <div className="sidebar-recent"><span className="nav-label">RECENT QUESTIONS</span>{runs.slice(0, 3).map((item) => <button key={item.id} onClick={() => { openRun(item.id); setMobileMenu(false); }} className={run?.id === item.id && page === 'workspace' ? 'selected' : ''}><span className={`recent-dot ${item.status}`} /><span>{item.topic}</span></button>)}</div>}
-      <div className="sidebar-bottom"><div className="sidebar-tip"><span className="tip-icon"><Icon name="spark" size={20} /></span><h3>Curiosity, with receipts.</h3><p>Every research case includes its evidence trail.</p><button onClick={() => startNew(examples[0]?.id)}>Explore a demo <Icon name="arrow" size={15} /></button></div><button className="sidebar-settings" onClick={() => setSettingsOpen(true)}><Icon name="settings" size={18} />Connection settings<Icon name="arrow" size={15} /></button><div className="sidebar-footer"><span className="avatar">P</span><div><strong>Personal workspace</strong><span>GroundWork Studio</span></div><span className="footer-leaf">↗</span></div></div>
+      <div className="sidebar-bottom"><div className="sidebar-tip"><span className="tip-icon"><Icon name="spark" size={20} /></span><h3>Curiosity, with receipts.</h3><p>Every research case includes its evidence trail.</p><button onClick={() => startNew(examples[0]?.id)}>Explore a demo <Icon name="arrow" size={15} /></button></div><button className="sidebar-settings" onClick={() => setSettingsOpen(true)}><Icon name="settings" size={18} />Connection settings<Icon name="arrow" size={15} /></button><div className="sidebar-footer"><span className="avatar">G</span><div><strong>GroundWork Studio</strong><span>Evidence-first research</span></div><span className="footer-leaf">↗</span></div></div>
     </aside>
-    <div className="main-shell"><header className="topbar"><div className="topbar-left"><button className="icon-button mobile-menu-button" onClick={() => setMobileMenu(true)} aria-label="Open navigation"><Icon name="menu" /></button><span className="topbar-workspace">Workspace</span><span className="breadcrumb-slash">/</span><span>{page === 'workspace' ? (run ? 'Research' : 'Overview') : page === 'history' ? 'History' : 'Evaluation'}</span></div><div className="topbar-right"><span className={`connection-state ${health ? 'connected' : ''}`}><span />{health ? 'Demo ready' : 'Connecting'}</span><span className="topbar-divider" /><button className="topbar-help" onClick={() => setHowOpen(true)}><Icon name="info" size={17} /><span>How it works</span></button><button className="icon-button" onClick={() => setSettingsOpen(true)} aria-label="Open connection settings"><Icon name="settings" size={19} /></button></div></header>
+    <div className="main-shell"><header className="topbar"><div className="topbar-left"><button className="icon-button mobile-menu-button" onClick={() => setMobileMenu(true)} aria-label="Open navigation"><Icon name="menu" /></button><span className="topbar-workspace">GroundWork</span><span className="breadcrumb-slash">/</span><span>{page === 'workspace' ? (run ? 'Research' : 'Overview') : page === 'history' ? 'History' : 'Evaluation'}</span></div><div className="topbar-right"><button className="command-trigger" onClick={() => setCommandOpen(true)} aria-label="Search pages and research (Control K)"><Icon name="search" size={16} /><span>Quick search</span><kbd>Ctrl K</kbd></button><span className={`connection-state ${health ? 'connected' : ''}`}><span />{health ? 'Demo ready' : 'Connecting'}</span><span className="topbar-divider" /><button className="topbar-help" onClick={() => setHowOpen(true)}><Icon name="info" size={17} /><span>How it works</span></button>{run && page === 'workspace' && <button className={`focus-button ${focusMode ? 'is-focused' : ''}`} onClick={() => setFocusMode((value) => !value)} aria-pressed={focusMode} aria-label={focusMode ? 'Exit focused reading mode' : 'Enter focused reading mode'} title={focusMode ? 'Exit focused reading' : 'Focused reading'}><Icon name={focusMode ? 'minimize' : 'maximize'} size={17} /><span>{focusMode ? 'Exit focus' : 'Focus'}</span></button>}<button className="topbar-new" aria-label="Start new research" title="Start new research" onClick={() => startNew()}><Icon name="plus" size={16} /><span>New research</span></button><button className="icon-button topbar-settings" onClick={() => setSettingsOpen(true)} aria-label="Open connection settings"><Icon name="settings" size={19} /></button></div></header>
       <main id="main-content" tabIndex={-1}><ErrorBanner message={error} onRetry={boot} onDismiss={() => setError('')} />{loading ? <Loader /> : page === 'workspace' ? run ? <Workspace key={run.id} run={run} onNew={startNew} onCancel={cancelRun} onExport={exportRun} busy={busy} pollingError={pollingError} onRefresh={reconnectRun} /> : <Welcome examples={examples} runs={runs} onNew={startNew} onOpenRun={openRun} onHistory={() => navigate('history')} onHow={() => setHowOpen(true)} /> : page === 'history' ? <History runs={runs} onOpen={openRun} onDelete={setDeleteTarget} onNew={() => startNew()} onRefresh={refreshHistory} loading={busy === 'history'} /> : <Evaluation />}</main>
     </div>
     {busy === 'open' && <div className="opening-indicator" role="status"><Icon name="loader" className="spin" size={16} />Opening research…</div>}
+    {commandOpen && <CommandPalette runs={runs} examples={examples} onClose={() => setCommandOpen(false)} onNavigate={navigateOverview} onNew={startNew} onOpenRun={openRun} />}
     {newResearch && <ResearchDialog examples={examples} health={health} initialExample={initialExample} onClose={closeResearch} onCreate={createRun} onSettings={() => { setNewResearch(false); setSettingsOpen(true); }} />}
     {settingsOpen && <SettingsDialog health={health} tokenPresent={tokenPresent} onSaveToken={saveToken} onRefresh={refreshHealth} onClose={closeSettings} />}
     {deleteTarget && <Modal title="Delete this research run?" eyebrow="RESEARCH HISTORY" onClose={closeDelete} className="delete-modal"><p className="modal-intro">This removes the report, collected evidence, and activity from this browser’s workspace.</p><div className="delete-subject"><Icon name="file" size={20} /><strong>{deleteTarget.topic}</strong></div><div className="modal-footer"><Button variant="secondary" onClick={closeDelete}>Keep research</Button><Button variant="danger" icon="trash" loading={busy === 'delete'} onClick={deleteRun}>Delete run</Button></div></Modal>}

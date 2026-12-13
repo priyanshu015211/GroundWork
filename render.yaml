@@ -19,6 +19,9 @@ services:
         value: "false"
       - key: GROUNDWORK_SECURE_COOKIE
         value: "true"
+      # Allow browser requests from the public HTTPS origin behind a proxy.
+      - key: GROUNDWORK_ALLOWED_ORIGINS
+        value: https://groundwork-research-studio.onrender.com
       # Free Render instances have ephemeral storage; history can reset.
       - key: GROUNDWORK_DATA_DIR
         value: /data

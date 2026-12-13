@@ -4,6 +4,10 @@
 
 An evidence-linked research workbench built with **React, FastAPI, and Python**. Start with a question, follow its research plan, and inspect the source excerpt behind each report citation.
 
+**[Live demo — GroundWork Research Studio](https://groundwork-research-studio.onrender.com/)** · [GitHub source](https://github.com/priyanshu015211/GroundWork)
+
+The public Render deployment is configured for the three **curated research demos**; it does not require visitors to sign in or use AI-provider keys. The free hosting instance can sleep when idle, and its SQLite history is not guaranteed to survive redeploys or restarts.
+
 [Quickstart](#quickstart) · [Architecture](docs/ARCHITECTURE.md) · [Demo sources](docs/DEMO_SOURCES.md) · [Verification](docs/VERIFICATION.md) · [Interview guide](docs/CAREER_GUIDE.md)
 
 GroundWork combines an adaptive research loop with deterministic provenance checks. A model plans questions, extracts candidate claims, reviews gaps, writes, and critiques. Application code controls source IDs, quote matching, citation integrity, budgets, cancellation, and persistence.
@@ -155,7 +159,7 @@ For an internet deployment, use a container host with a persistent volume mounte
 
 This is intentionally a **single-process worker pool**. Do not increase Uvicorn workers or replicas against the same SQLite file: startup recovery and concurrency limits are process-local. A distributed queue and shared database are future scaling work.
 
-There is no public deployment URL in this repository. Add one to your GitHub repository's About section after deploying and verifying it.
+Public demo URL: **https://groundwork-research-studio.onrender.com/**. Verify the live `/api/health` response and complete a curated demo workflow after each deployment; then keep this link in the GitHub repository About section and your résumé.
 
 ## API
 

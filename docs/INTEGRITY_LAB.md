@@ -71,11 +71,15 @@ On the three curated fixtures during development, mechanical checks passed 4/4, 
 4. **No-key product demo.** Reproducible inspections work without paid inference, making the feature easy to test in an interview.
 5. **Metrics without overclaiming.** Distinct domains, coverage, and citation validity are observables, not a model-calibrated truth score.
 
+## Phase 1 extension: Claim Challenge
+
+An optional model-assisted [Claim Challenge](CLAIM_CHALLENGE.md) now searches for potential counter-evidence and proposes provisional source-grounded interpretations. Its quote/source checks do not establish semantic truth, and the default no-key preflight does not make semantic claims. The separate [implementation review](PHASE1_REVIEW.md) records its verification boundaries.
+
 ## Future extensions (not implemented)
 
 - Claim-specific reviewer decisions and annotations stored with revision history
 - Source freshness checks with explicit network consent and safeguards
-- Model-based entailment evaluation calibrated against human-labeled examples
+- Model-based entailment evaluation **calibrated against human-labeled examples** (Phase 2; model-assisted provisional assessment is now implemented, but not calibrated)
 - Multi-provider experimental A/B runs and a labeled factuality benchmark
 
 These should not be listed as shipped features on a resume.

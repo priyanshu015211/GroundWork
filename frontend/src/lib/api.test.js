@@ -35,3 +35,38 @@ test('Integrity Lab export escapes the run identifier and requests a download', 
     globalThis.fetch = original;
   }
 });
+
+test('Claim Challenge preflight and JSON export use session-bound encoded paths', async () => {
+  const original = globalThis.fetch;
+  const paths = [];
+  globalThis.fetch = async (path) => {
+    paths.push(path);
+    return { ok: true, status: 200, json: async () => ({ mode: 'preflight' }) };
+  };
+  try {
+    const result = await api.challenge('a/b?bad');
+    assert.equal(result.mode, 'preflight');
+    await api.challenge('a/b?bad', { download: true });
+    assert.deepEqual(paths, [
+      '/api/runs/a%2Fb%3Fbad/challenge',
+      '/api/runs/a%2Fb%3Fbad/challenge?download=true',
+    ]);
+  } finally { globalThis.fetch = original; }
+});
+
+test('Claim Challenge is a deliberate POST with bounded input', async () => {
+  const original = globalThis.fetch;
+  let observed;
+  globalThis.fetch = async (path, options) => {
+    observed = { path, options };
+    return { ok: true, status: 202, json: async () => ({ status: 'queued' }) };
+  };
+  try {
+    const result = await api.startChallenge('my-run', { provider: 'gemini', max_claims: 2 });
+    assert.equal(result.status, 'queued');
+    assert.equal(observed.path, '/api/runs/my-run/challenge');
+    assert.equal(observed.options.method, 'POST');
+    assert.equal(observed.options.credentials, 'same-origin');
+    assert.deepEqual(JSON.parse(observed.options.body), { provider: 'gemini', max_claims: 2 });
+  } finally { globalThis.fetch = original; }
+});

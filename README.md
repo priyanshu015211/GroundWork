@@ -22,6 +22,22 @@ GroundWork combines an adaptive research loop with deterministic provenance chec
 
 These are clearly labeled **curated demo replays** with recorded primary-source excerpts and authored synthesis. They perform no model calls or searches. They run through the same evidence and citation validators used by live research. Custom questions require live mode.
 
+## Integrity Lab - challenge the evidence trail
+
+After any completed demo or live report, open **Integrity Lab** to audit source quotations,
+verify citation links, run four adversarial citation/quote tests, and inspect an explicit
+semantic-meaning blind spot. The simulations work on copies of the saved report and
+cannot alter its evidence. The per-run audit can be exported to JSON.
+
+A passing quote match is **not** factual verification. See [the Integrity Lab documentation](docs/INTEGRITY_LAB.md)
+and [the three-minute recruiter demo](docs/RECRUITER_DEMO_INTEGRITY.md).
+
+Run a reproducible command-line showcase with no API keys:
+
+```bash
+python -m scripts.integrity_showcase --json
+```
+
 ## Implemented features
 
 - **Research workspace:** new research, live progress, plan, report, evidence ledger, sources, interactive question–claim–source map, and activity log.

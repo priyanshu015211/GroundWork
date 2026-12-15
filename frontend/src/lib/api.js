@@ -53,6 +53,7 @@ export const api = {
   create: (body) => request('/runs', { method: 'POST', body }),
   cancel: (id) => request(`/runs/${encodeURIComponent(id)}/cancel`, { method: 'POST' }),
   delete: (id) => request(`/runs/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  audit: (id, { download = false } = {}) => request(`/runs/${encodeURIComponent(id)}/audit${download ? '?download=true' : ''}`, { raw: download }),
   evaluate: () => request('/evaluation'),
   export: (id, format) => request(`/runs/${encodeURIComponent(id)}/export?format=${encodeURIComponent(format)}`, { raw: true }),
 };

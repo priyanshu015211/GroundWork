@@ -4,6 +4,7 @@ import App from './App.jsx';
 import './styles.css';
 import './studio-v2.css';
 import './studio-burgundy.css';
+import './integrity-lab.css';
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode><App /></React.StrictMode>,

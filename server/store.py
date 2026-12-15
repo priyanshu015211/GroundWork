@@ -116,3 +116,23 @@ class RunStore:
                 })
             self.update(run_id, interrupt)
         return len(ids)
+
+
+    def recover_interrupted_challenges(self) -> int:
+        """Mark abandoned paid reviews as failed without restarting them on boot."""
+        with self._connect() as db:
+            rows = db.execute("SELECT id, data FROM runs").fetchall()
+        ids = []
+        for row in rows:
+            review = json.loads(row["data"]).get("claim_challenge") or {}
+            if review.get("status") in {"queued", "running"}:
+                ids.append(row["id"])
+        for run_id in ids:
+            def recover(item: dict) -> None:
+                review = item.get("claim_challenge") or {}
+                if review.get("status") in {"queued", "running"}:
+                    review["status"] = "failed"
+                    review["finished_at"] = utcnow()
+                    review["error"] = "The server restarted during the challenge. No automatic retry was made."
+            self.update(run_id, recover)
+        return len(ids)

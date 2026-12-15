@@ -26,6 +26,8 @@ from groundwork.demo import list_examples, load_example
 from groundwork.engine import run_research
 from server.exports import export_run
 from server.integrity_lab import audit_run
+from server.claim_challenge import MAX_CLAIMS, preview_challenge
+from server.challenge_service import ChallengeService, ChallengeCapacityError
 from server.middleware import BodyLimitMiddleware
 from server.service import CapacityError, RunService, TERMINAL
 from server.store import RunStore
@@ -85,6 +87,12 @@ class StartResearch(BaseModel):
         return value.strip()
 
 
+class StartClaimChallenge(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    provider: Literal["gemini", "anthropic"]
+    max_claims: int = Field(default=MAX_CLAIMS, ge=1, le=MAX_CLAIMS, strict=True)
+
+
 class RateLimiter:
     def __init__(self, limit: int):
         self.limit = limit
@@ -109,7 +117,7 @@ class RateLimiter:
 
 def create_app(
     *, settings: Settings | None = None, config: ServerConfig | None = None,
-    engine: Callable = run_research,
+    engine: Callable = run_research, challenge_runner: Callable | None = None,
 ) -> FastAPI:
     settings = settings or Settings.from_env(require_api_keys=False)
     config = config or ServerConfig.from_env()
@@ -119,13 +127,18 @@ def create_app(
     async def lifespan(app: FastAPI):
         store = RunStore(config.data_dir / "groundwork.sqlite3")
         store.recover_interrupted()
+        store.recover_interrupted_challenges()
         app.state.store = store
         app.state.service = RunService(
             store, settings, engine=engine, max_workers=config.max_workers,
             max_active=config.max_active, max_history=config.max_history,
             max_total=config.max_total,
         )
+        app.state.challenge_service = ChallengeService(
+            store, settings, **({"runner": challenge_runner} if challenge_runner else {}),
+        )
         yield
+        app.state.challenge_service.close()
         app.state.service.close()
 
     app = FastAPI(
@@ -298,6 +311,45 @@ def create_app(
                 headers={"Content-Disposition": f'attachment; filename="groundwork-audit-{run_id[:12]}.json"'},
             )
         return result
+
+    @app.get("/api/runs/{run_id}/challenge")
+    def read_challenge(run_id: str, request: Request, download: bool = False):
+        run = get_owned(request, run_id)
+        if run["status"] != "completed":
+            raise HTTPException(409, "Complete the report before challenging its claims.")
+        result = run.get("claim_challenge") or preview_challenge(run)
+        if download:
+            if result.get("status") in {"queued", "running"}:
+                raise HTTPException(409, "The claim challenge is still running.")
+            return Response(content=json.dumps(result, indent=2, ensure_ascii=False),
+                            media_type="application/json",
+                            headers={"Content-Disposition": f'attachment; filename="groundwork-claim-challenge-{run_id[:12]}.json"'})
+        return result
+
+    @app.post("/api/runs/{run_id}/challenge", status_code=202)
+    def start_challenge(run_id: str, payload: StartClaimChallenge, request: Request):
+        run = get_owned(request, run_id)
+        if run["status"] != "completed":
+            raise HTTPException(409, "Complete the report before challenging its claims.")
+        # Return existing analysis with no new provider calls: repeated clicks are idempotent.
+        if run.get("claim_challenge"):
+            return run["claim_challenge"]
+        if not config.allow_live or not config.owner_token:
+            raise HTTPException(403, "Live claim challenge is disabled on this deployment.")
+        supplied = request.headers.get("x-groundwork-token", "")
+        if not hmac.compare_digest(supplied.encode("utf-8"), config.owner_token.encode("utf-8")):
+            raise HTTPException(401, "Enter the owner's access token in Settings.")
+        if not settings.tavily_api_key or not getattr(settings, f"{payload.provider}_api_key"):
+            raise HTTPException(503, "Selected model or counter-evidence search is not configured.")
+        address = request.client.host if request.client else "unknown"
+        if not limiter.accept(address):
+            raise HTTPException(429, "Too many research requests. Retry later.", headers={"Retry-After": "60"})
+        try:
+            return app.state.challenge_service.start(
+                run, provider=payload.provider, max_claims=payload.max_claims,
+            )
+        except ChallengeCapacityError as exc:
+            raise HTTPException(409, str(exc)) from None
 
     @app.get("/api/evaluation")
     def evaluation():

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import json
 import os
 import re
 import secrets
@@ -24,6 +25,7 @@ from groundwork.config import Settings
 from groundwork.demo import list_examples, load_example
 from groundwork.engine import run_research
 from server.exports import export_run
+from server.integrity_lab import audit_run
 from server.middleware import BodyLimitMiddleware
 from server.service import CapacityError, RunService, TERMINAL
 from server.store import RunStore
@@ -282,6 +284,20 @@ def create_app(
             content=content, media_type=media_type,
             headers={"Content-Disposition": f'attachment; filename="{filename}"'},
         )
+
+    @app.get("/api/runs/{run_id}/audit")
+    def run_audit(run_id: str, request: Request, download: bool = False):
+        run = get_owned(request, run_id)
+        if run["status"] != "completed":
+            raise HTTPException(409, "The integrity audit requires a completed research report.")
+        result = audit_run(run)
+        if download:
+            return Response(
+                content=json.dumps(result, indent=2, ensure_ascii=False),
+                media_type="application/json",
+                headers={"Content-Disposition": f'attachment; filename="groundwork-audit-{run_id[:12]}.json"'},
+            )
+        return result
 
     @app.get("/api/evaluation")
     def evaluation():

@@ -351,6 +351,29 @@ def create_app(
         except ChallengeCapacityError as exc:
             raise HTTPException(409, str(exc)) from None
 
+    @app.get("/api/benchmark")
+    def benchmark(download: bool = False):
+        from server.benchmark import evaluate_benchmark
+        result = evaluate_benchmark()
+        if download:
+            return Response(content=json.dumps(result, indent=2, ensure_ascii=False),
+                            media_type="application/json",
+                            headers={"Content-Disposition": 'attachment; filename="groundwork-provenance-benchmark.json"'})
+        return result
+
+    @app.get("/api/benchmark/review-template")
+    def benchmark_review_template():
+        from server.benchmark import review_template
+        result = review_template()
+        return Response(content=json.dumps(result, indent=2, ensure_ascii=False),
+                        media_type="application/json",
+                        headers={"Content-Disposition": 'attachment; filename="groundwork-semantic-review-template.json"'})
+
+    @app.get("/api/benchmark/runs")
+    def benchmark_session_runs(request: Request):
+        from server.benchmark import summarize_session_runs
+        return summarize_session_runs(app.state.store.list(request.state.owner, config.max_history))
+
     @app.get("/api/evaluation")
     def evaluation():
         from server.evaluation import evaluate

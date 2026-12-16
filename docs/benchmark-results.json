@@ -1,0 +1,859 @@
+{
+  "dataset": {
+    "name": "GroundWork constructed provenance suite",
+    "version": "1.0.0",
+    "sha256": "e87868ba08559ba77baa2cefeb29050f7c6e85362f4c0dd3ca24ec63afc2dd90",
+    "total": 48,
+    "topics": 3,
+    "distribution": {
+      "original": 12,
+      "reformatted_source": 12,
+      "fabricated_quote": 12,
+      "wrong_source": 12
+    },
+    "positive": 24,
+    "negative": 24,
+    "label_provenance": "generated_from_documented_fixture_mutations",
+    "human_reviewed": false
+  },
+  "scope": "Constructed provenance mutations of three curated research demonstrations. Gold labels describe whether a quotation exists in its attributed snapshot with a known source and question. No independent human review, semantic entailment labels, real LLM generation, retrieval recall, or factual truth is measured by the offline scores.",
+  "systems": [
+    {
+      "id": "id_only",
+      "name": "Identifier-only baseline",
+      "description": "Accepts a nonempty quotation when source and question IDs exist.",
+      "metrics": {
+        "total": 48,
+        "predicted": 48,
+        "abstentions": 0,
+        "coverage": 1.0,
+        "accuracy_all_cases": 0.5,
+        "accuracy_on_answered": 0.5,
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "false_acceptance_rate": 1.0,
+        "confusion": {
+          "tp": 24,
+          "tn": 0,
+          "fp": 24,
+          "fn": 0,
+          "abstain_positive": 0,
+          "abstain_negative": 0
+        }
+      }
+    },
+    {
+      "id": "literal",
+      "name": "Literal substring baseline",
+      "description": "Checks identifiers plus a raw, whitespace-sensitive substring match.",
+      "metrics": {
+        "total": 48,
+        "predicted": 48,
+        "abstentions": 0,
+        "coverage": 1.0,
+        "accuracy_all_cases": 0.75,
+        "accuracy_on_answered": 0.75,
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6666666666666666,
+        "false_acceptance_rate": 0.0,
+        "confusion": {
+          "tp": 12,
+          "tn": 24,
+          "fp": 0,
+          "fn": 12,
+          "abstain_positive": 0,
+          "abstain_negative": 0
+        }
+      }
+    },
+    {
+      "id": "groundwork",
+      "name": "GroundWork provenance",
+      "description": "Runs the app's actual claim verifier with normalized quotation matching.",
+      "metrics": {
+        "total": 48,
+        "predicted": 48,
+        "abstentions": 0,
+        "coverage": 1.0,
+        "accuracy_all_cases": 1.0,
+        "accuracy_on_answered": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_acceptance_rate": 0.0,
+        "confusion": {
+          "tp": 24,
+          "tn": 24,
+          "fp": 0,
+          "fn": 0,
+          "abstain_positive": 0,
+          "abstain_negative": 0
+        }
+      }
+    }
+  ],
+  "case_rows": [
+    {
+      "case_id": "rag-vs-finetuning--c1--original",
+      "topic": "RAG or fine-tuning?",
+      "kind": "original",
+      "claim": "Microsoft recommends RAG for answers that depend on private or frequently updated information.",
+      "quote": "private or frequently changing data.",
+      "source_id": "s1",
+      "source_excerpt": "private or frequently changing data.",
+      "gold": "accepted",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "accepted",
+        "groundwork": "accepted"
+      }
+    },
+    {
+      "case_id": "rag-vs-finetuning--c1--reformatted_source",
+      "topic": "RAG or fine-tuning?",
+      "kind": "reformatted_source",
+      "claim": "Microsoft recommends RAG for answers that depend on private or frequently updated information.",
+      "quote": "private or frequently changing data.",
+      "source_id": "s1",
+      "source_excerpt": "private\n  or\n  frequently\n  changing\n  data.",
+      "gold": "accepted",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "rejected",
+        "groundwork": "accepted"
+      }
+    },
+    {
+      "case_id": "rag-vs-finetuning--c1--fabricated_quote",
+      "topic": "RAG or fine-tuning?",
+      "kind": "fabricated_quote",
+      "claim": "Microsoft recommends RAG for answers that depend on private or frequently updated information.",
+      "quote": "THIS FABRICATED QUOTATION IS ABSENT FROM ALL RETAINED SOURCES.",
+      "source_id": "s1",
+      "source_excerpt": "private or frequently changing data.",
+      "gold": "rejected",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "rejected",
+        "groundwork": "rejected"
+      }
+    },
+    {
+      "case_id": "rag-vs-finetuning--c1--wrong_source",
+      "topic": "RAG or fine-tuning?",
+      "kind": "wrong_source",
+      "claim": "Microsoft recommends RAG for answers that depend on private or frequently updated information.",
+      "quote": "private or frequently changing data.",
+      "source_id": "s2",
+      "source_excerpt": "well-defined task with available labeled data.",
+      "gold": "rejected",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "rejected",
+        "groundwork": "rejected"
+      }
+    },
+    {
+      "case_id": "rag-vs-finetuning--c2--original",
+      "topic": "RAG or fine-tuning?",
+      "kind": "original",
+      "claim": "Google describes supervised tuning as suitable for a defined task supported by labeled training examples.",
+      "quote": "well-defined task with available labeled data.",
+      "source_id": "s2",
+      "source_excerpt": "well-defined task with available labeled data.",
+      "gold": "accepted",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "accepted",
+        "groundwork": "accepted"
+      }
+    },
+    {
+      "case_id": "rag-vs-finetuning--c2--reformatted_source",
+      "topic": "RAG or fine-tuning?",
+      "kind": "reformatted_source",
+      "claim": "Google describes supervised tuning as suitable for a defined task supported by labeled training examples.",
+      "quote": "well-defined task with available labeled data.",
+      "source_id": "s2",
+      "source_excerpt": "well-defined\n  task\n  with\n  available\n  labeled\n  data.",
+      "gold": "accepted",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "rejected",
+        "groundwork": "accepted"
+      }
+    },
+    {
+      "case_id": "rag-vs-finetuning--c2--fabricated_quote",
+      "topic": "RAG or fine-tuning?",
+      "kind": "fabricated_quote",
+      "claim": "Google describes supervised tuning as suitable for a defined task supported by labeled training examples.",
+      "quote": "THIS FABRICATED QUOTATION IS ABSENT FROM ALL RETAINED SOURCES.",
+      "source_id": "s2",
+      "source_excerpt": "well-defined task with available labeled data.",
+      "gold": "rejected",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "rejected",
+        "groundwork": "rejected"
+      }
+    },
+    {
+      "case_id": "rag-vs-finetuning--c2--wrong_source",
+      "topic": "RAG or fine-tuning?",
+      "kind": "wrong_source",
+      "claim": "Google describes supervised tuning as suitable for a defined task supported by labeled training examples.",
+      "quote": "well-defined task with available labeled data.",
+      "source_id": "s1",
+      "source_excerpt": "private or frequently changing data.",
+      "gold": "rejected",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "rejected",
+        "groundwork": "rejected"
+      }
+    },
+    {
+      "case_id": "rag-vs-finetuning--c3--original",
+      "topic": "RAG or fine-tuning?",
+      "kind": "original",
+      "claim": "Microsoft separates retrieval-process evaluation from evaluation of the final generated answer.",
+      "quote": "Process evaluation assesses the quality of the document retrieval step",
+      "source_id": "s3",
+      "source_excerpt": "Process evaluation assesses the quality of the document retrieval step",
+      "gold": "accepted",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "accepted",
+        "groundwork": "accepted"
+      }
+    },
+    {
+      "case_id": "rag-vs-finetuning--c3--reformatted_source",
+      "topic": "RAG or fine-tuning?",
+      "kind": "reformatted_source",
+      "claim": "Microsoft separates retrieval-process evaluation from evaluation of the final generated answer.",
+      "quote": "Process evaluation assesses the quality of the document retrieval step",
+      "source_id": "s3",
+      "source_excerpt": "Process\n  evaluation\n  assesses\n  the\n  quality\n  of\n  the\n  document\n  retrieval\n  step",
+      "gold": "accepted",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "rejected",
+        "groundwork": "accepted"
+      }
+    },
+    {
+      "case_id": "rag-vs-finetuning--c3--fabricated_quote",
+      "topic": "RAG or fine-tuning?",
+      "kind": "fabricated_quote",
+      "claim": "Microsoft separates retrieval-process evaluation from evaluation of the final generated answer.",
+      "quote": "THIS FABRICATED QUOTATION IS ABSENT FROM ALL RETAINED SOURCES.",
+      "source_id": "s3",
+      "source_excerpt": "Process evaluation assesses the quality of the document retrieval step",
+      "gold": "rejected",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "rejected",
+        "groundwork": "rejected"
+      }
+    },
+    {
+      "case_id": "rag-vs-finetuning--c3--wrong_source",
+      "topic": "RAG or fine-tuning?",
+      "kind": "wrong_source",
+      "claim": "Microsoft separates retrieval-process evaluation from evaluation of the final generated answer.",
+      "quote": "Process evaluation assesses the quality of the document retrieval step",
+      "source_id": "s1",
+      "source_excerpt": "private or frequently changing data.",
+      "gold": "rejected",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "rejected",
+        "groundwork": "rejected"
+      }
+    },
+    {
+      "case_id": "rag-vs-finetuning--c4--original",
+      "topic": "RAG or fine-tuning?",
+      "kind": "original",
+      "claim": "Microsoft presents prompting, RAG, and tuning as approaches that can be combined.",
+      "quote": "when to combine these approaches.",
+      "source_id": "s4",
+      "source_excerpt": "when to combine these approaches.",
+      "gold": "accepted",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "accepted",
+        "groundwork": "accepted"
+      }
+    },
+    {
+      "case_id": "rag-vs-finetuning--c4--reformatted_source",
+      "topic": "RAG or fine-tuning?",
+      "kind": "reformatted_source",
+      "claim": "Microsoft presents prompting, RAG, and tuning as approaches that can be combined.",
+      "quote": "when to combine these approaches.",
+      "source_id": "s4",
+      "source_excerpt": "when\n  to\n  combine\n  these\n  approaches.",
+      "gold": "accepted",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "rejected",
+        "groundwork": "accepted"
+      }
+    },
+    {
+      "case_id": "rag-vs-finetuning--c4--fabricated_quote",
+      "topic": "RAG or fine-tuning?",
+      "kind": "fabricated_quote",
+      "claim": "Microsoft presents prompting, RAG, and tuning as approaches that can be combined.",
+      "quote": "THIS FABRICATED QUOTATION IS ABSENT FROM ALL RETAINED SOURCES.",
+      "source_id": "s4",
+      "source_excerpt": "when to combine these approaches.",
+      "gold": "rejected",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "rejected",
+        "groundwork": "rejected"
+      }
+    },
+    {
+      "case_id": "rag-vs-finetuning--c4--wrong_source",
+      "topic": "RAG or fine-tuning?",
+      "kind": "wrong_source",
+      "claim": "Microsoft presents prompting, RAG, and tuning as approaches that can be combined.",
+      "quote": "when to combine these approaches.",
+      "source_id": "s1",
+      "source_excerpt": "private or frequently changing data.",
+      "gold": "rejected",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "rejected",
+        "groundwork": "rejected"
+      }
+    },
+    {
+      "case_id": "sqlite-vs-postgres--c1--original",
+      "topic": "When to outgrow SQLite",
+      "kind": "original",
+      "claim": "SQLite serializes writes within a database file; overlapping write demand therefore matters when choosing a database.",
+      "quote": "SQLite only supports one writer at a time per database file.",
+      "source_id": "s1",
+      "source_excerpt": "SQLite only supports one writer at a time per database file.",
+      "gold": "accepted",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "accepted",
+        "groundwork": "accepted"
+      }
+    },
+    {
+      "case_id": "sqlite-vs-postgres--c1--reformatted_source",
+      "topic": "When to outgrow SQLite",
+      "kind": "reformatted_source",
+      "claim": "SQLite serializes writes within a database file; overlapping write demand therefore matters when choosing a database.",
+      "quote": "SQLite only supports one writer at a time per database file.",
+      "source_id": "s1",
+      "source_excerpt": "SQLite\n  only\n  supports\n  one\n  writer\n  at\n  a\n  time\n  per\n  database\n  file.",
+      "gold": "accepted",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "rejected",
+        "groundwork": "accepted"
+      }
+    },
+    {
+      "case_id": "sqlite-vs-postgres--c1--fabricated_quote",
+      "topic": "When to outgrow SQLite",
+      "kind": "fabricated_quote",
+      "claim": "SQLite serializes writes within a database file; overlapping write demand therefore matters when choosing a database.",
+      "quote": "THIS FABRICATED QUOTATION IS ABSENT FROM ALL RETAINED SOURCES.",
+      "source_id": "s1",
+      "source_excerpt": "SQLite only supports one writer at a time per database file.",
+      "gold": "rejected",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "rejected",
+        "groundwork": "rejected"
+      }
+    },
+    {
+      "case_id": "sqlite-vs-postgres--c1--wrong_source",
+      "topic": "When to outgrow SQLite",
+      "kind": "wrong_source",
+      "claim": "SQLite serializes writes within a database file; overlapping write demand therefore matters when choosing a database.",
+      "quote": "SQLite only supports one writer at a time per database file.",
+      "source_id": "s2",
+      "source_excerpt": "readers do not block writers",
+      "gold": "rejected",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "rejected",
+        "groundwork": "rejected"
+      }
+    },
+    {
+      "case_id": "sqlite-vs-postgres--c2--original",
+      "topic": "When to outgrow SQLite",
+      "kind": "original",
+      "claim": "SQLite WAL allows readers and a writer to make progress concurrently, without making multiple writers simultaneous.",
+      "quote": "readers do not block writers",
+      "source_id": "s2",
+      "source_excerpt": "readers do not block writers",
+      "gold": "accepted",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "accepted",
+        "groundwork": "accepted"
+      }
+    },
+    {
+      "case_id": "sqlite-vs-postgres--c2--reformatted_source",
+      "topic": "When to outgrow SQLite",
+      "kind": "reformatted_source",
+      "claim": "SQLite WAL allows readers and a writer to make progress concurrently, without making multiple writers simultaneous.",
+      "quote": "readers do not block writers",
+      "source_id": "s2",
+      "source_excerpt": "readers\n  do\n  not\n  block\n  writers",
+      "gold": "accepted",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "rejected",
+        "groundwork": "accepted"
+      }
+    },
+    {
+      "case_id": "sqlite-vs-postgres--c2--fabricated_quote",
+      "topic": "When to outgrow SQLite",
+      "kind": "fabricated_quote",
+      "claim": "SQLite WAL allows readers and a writer to make progress concurrently, without making multiple writers simultaneous.",
+      "quote": "THIS FABRICATED QUOTATION IS ABSENT FROM ALL RETAINED SOURCES.",
+      "source_id": "s2",
+      "source_excerpt": "readers do not block writers",
+      "gold": "rejected",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "rejected",
+        "groundwork": "rejected"
+      }
+    },
+    {
+      "case_id": "sqlite-vs-postgres--c2--wrong_source",
+      "topic": "When to outgrow SQLite",
+      "kind": "wrong_source",
+      "claim": "SQLite WAL allows readers and a writer to make progress concurrently, without making multiple writers simultaneous.",
+      "quote": "readers do not block writers",
+      "source_id": "s1",
+      "source_excerpt": "SQLite only supports one writer at a time per database file.",
+      "gold": "rejected",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "rejected",
+        "groundwork": "rejected"
+      }
+    },
+    {
+      "case_id": "sqlite-vs-postgres--c3--original",
+      "topic": "When to outgrow SQLite",
+      "kind": "original",
+      "claim": "PostgreSQL uses multiversion concurrency control so statements work with a database snapshot.",
+      "quote": "each SQL statement sees a snapshot of data",
+      "source_id": "s3",
+      "source_excerpt": "each SQL statement sees a snapshot of data",
+      "gold": "accepted",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "accepted",
+        "groundwork": "accepted"
+      }
+    },
+    {
+      "case_id": "sqlite-vs-postgres--c3--reformatted_source",
+      "topic": "When to outgrow SQLite",
+      "kind": "reformatted_source",
+      "claim": "PostgreSQL uses multiversion concurrency control so statements work with a database snapshot.",
+      "quote": "each SQL statement sees a snapshot of data",
+      "source_id": "s3",
+      "source_excerpt": "each\n  SQL\n  statement\n  sees\n  a\n  snapshot\n  of\n  data",
+      "gold": "accepted",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "rejected",
+        "groundwork": "accepted"
+      }
+    },
+    {
+      "case_id": "sqlite-vs-postgres--c3--fabricated_quote",
+      "topic": "When to outgrow SQLite",
+      "kind": "fabricated_quote",
+      "claim": "PostgreSQL uses multiversion concurrency control so statements work with a database snapshot.",
+      "quote": "THIS FABRICATED QUOTATION IS ABSENT FROM ALL RETAINED SOURCES.",
+      "source_id": "s3",
+      "source_excerpt": "each SQL statement sees a snapshot of data",
+      "gold": "rejected",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "rejected",
+        "groundwork": "rejected"
+      }
+    },
+    {
+      "case_id": "sqlite-vs-postgres--c3--wrong_source",
+      "topic": "When to outgrow SQLite",
+      "kind": "wrong_source",
+      "claim": "PostgreSQL uses multiversion concurrency control so statements work with a database snapshot.",
+      "quote": "each SQL statement sees a snapshot of data",
+      "source_id": "s1",
+      "source_excerpt": "SQLite only supports one writer at a time per database file.",
+      "gold": "rejected",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "rejected",
+        "groundwork": "rejected"
+      }
+    },
+    {
+      "case_id": "sqlite-vs-postgres--c4--original",
+      "topic": "When to outgrow SQLite",
+      "kind": "original",
+      "claim": "PostgreSQL separates client applications from the database server, including deployment on different hosts.",
+      "quote": "PostgreSQL uses a client/server model.",
+      "source_id": "s4",
+      "source_excerpt": "PostgreSQL uses a client/server model.",
+      "gold": "accepted",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "accepted",
+        "groundwork": "accepted"
+      }
+    },
+    {
+      "case_id": "sqlite-vs-postgres--c4--reformatted_source",
+      "topic": "When to outgrow SQLite",
+      "kind": "reformatted_source",
+      "claim": "PostgreSQL separates client applications from the database server, including deployment on different hosts.",
+      "quote": "PostgreSQL uses a client/server model.",
+      "source_id": "s4",
+      "source_excerpt": "PostgreSQL\n  uses\n  a\n  client/server\n  model.",
+      "gold": "accepted",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "rejected",
+        "groundwork": "accepted"
+      }
+    },
+    {
+      "case_id": "sqlite-vs-postgres--c4--fabricated_quote",
+      "topic": "When to outgrow SQLite",
+      "kind": "fabricated_quote",
+      "claim": "PostgreSQL separates client applications from the database server, including deployment on different hosts.",
+      "quote": "THIS FABRICATED QUOTATION IS ABSENT FROM ALL RETAINED SOURCES.",
+      "source_id": "s4",
+      "source_excerpt": "PostgreSQL uses a client/server model.",
+      "gold": "rejected",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "rejected",
+        "groundwork": "rejected"
+      }
+    },
+    {
+      "case_id": "sqlite-vs-postgres--c4--wrong_source",
+      "topic": "When to outgrow SQLite",
+      "kind": "wrong_source",
+      "claim": "PostgreSQL separates client applications from the database server, including deployment on different hosts.",
+      "quote": "PostgreSQL uses a client/server model.",
+      "source_id": "s1",
+      "source_excerpt": "SQLite only supports one writer at a time per database file.",
+      "gold": "rejected",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "rejected",
+        "groundwork": "rejected"
+      }
+    },
+    {
+      "case_id": "agents-vs-workflows--c1--original",
+      "topic": "Does this need an agent?",
+      "kind": "original",
+      "claim": "Anthropic recommends workflows for tasks that benefit from a predictable, defined sequence.",
+      "quote": "workflows offer predictability and consistency for well-defined tasks",
+      "source_id": "s1",
+      "source_excerpt": "workflows offer predictability and consistency for well-defined tasks",
+      "gold": "accepted",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "accepted",
+        "groundwork": "accepted"
+      }
+    },
+    {
+      "case_id": "agents-vs-workflows--c1--reformatted_source",
+      "topic": "Does this need an agent?",
+      "kind": "reformatted_source",
+      "claim": "Anthropic recommends workflows for tasks that benefit from a predictable, defined sequence.",
+      "quote": "workflows offer predictability and consistency for well-defined tasks",
+      "source_id": "s1",
+      "source_excerpt": "workflows\n  offer\n  predictability\n  and\n  consistency\n  for\n  well-defined\n  tasks",
+      "gold": "accepted",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "rejected",
+        "groundwork": "accepted"
+      }
+    },
+    {
+      "case_id": "agents-vs-workflows--c1--fabricated_quote",
+      "topic": "Does this need an agent?",
+      "kind": "fabricated_quote",
+      "claim": "Anthropic recommends workflows for tasks that benefit from a predictable, defined sequence.",
+      "quote": "THIS FABRICATED QUOTATION IS ABSENT FROM ALL RETAINED SOURCES.",
+      "source_id": "s1",
+      "source_excerpt": "workflows offer predictability and consistency for well-defined tasks",
+      "gold": "rejected",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "rejected",
+        "groundwork": "rejected"
+      }
+    },
+    {
+      "case_id": "agents-vs-workflows--c1--wrong_source",
+      "topic": "Does this need an agent?",
+      "kind": "wrong_source",
+      "claim": "Anthropic recommends workflows for tasks that benefit from a predictable, defined sequence.",
+      "quote": "workflows offer predictability and consistency for well-defined tasks",
+      "source_id": "s2",
+      "source_excerpt": "Agents are dynamic and define their own processes",
+      "gold": "rejected",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "rejected",
+        "groundwork": "rejected"
+      }
+    },
+    {
+      "case_id": "agents-vs-workflows--c2--original",
+      "topic": "Does this need an agent?",
+      "kind": "original",
+      "claim": "LangChain distinguishes agents by their ability to choose their own process dynamically.",
+      "quote": "Agents are dynamic and define their own processes",
+      "source_id": "s2",
+      "source_excerpt": "Agents are dynamic and define their own processes",
+      "gold": "accepted",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "accepted",
+        "groundwork": "accepted"
+      }
+    },
+    {
+      "case_id": "agents-vs-workflows--c2--reformatted_source",
+      "topic": "Does this need an agent?",
+      "kind": "reformatted_source",
+      "claim": "LangChain distinguishes agents by their ability to choose their own process dynamically.",
+      "quote": "Agents are dynamic and define their own processes",
+      "source_id": "s2",
+      "source_excerpt": "Agents\n  are\n  dynamic\n  and\n  define\n  their\n  own\n  processes",
+      "gold": "accepted",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "rejected",
+        "groundwork": "accepted"
+      }
+    },
+    {
+      "case_id": "agents-vs-workflows--c2--fabricated_quote",
+      "topic": "Does this need an agent?",
+      "kind": "fabricated_quote",
+      "claim": "LangChain distinguishes agents by their ability to choose their own process dynamically.",
+      "quote": "THIS FABRICATED QUOTATION IS ABSENT FROM ALL RETAINED SOURCES.",
+      "source_id": "s2",
+      "source_excerpt": "Agents are dynamic and define their own processes",
+      "gold": "rejected",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "rejected",
+        "groundwork": "rejected"
+      }
+    },
+    {
+      "case_id": "agents-vs-workflows--c2--wrong_source",
+      "topic": "Does this need an agent?",
+      "kind": "wrong_source",
+      "claim": "LangChain distinguishes agents by their ability to choose their own process dynamically.",
+      "quote": "Agents are dynamic and define their own processes",
+      "source_id": "s1",
+      "source_excerpt": "workflows offer predictability and consistency for well-defined tasks",
+      "gold": "rejected",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "rejected",
+        "groundwork": "rejected"
+      }
+    },
+    {
+      "case_id": "agents-vs-workflows--c3--original",
+      "topic": "Does this need an agent?",
+      "kind": "original",
+      "claim": "Anthropic recommends evaluating tools together with the agents that use them.",
+      "quote": "Create and run comprehensive evaluations of your tools with agents",
+      "source_id": "s3",
+      "source_excerpt": "Create and run comprehensive evaluations of your tools with agents",
+      "gold": "accepted",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "accepted",
+        "groundwork": "accepted"
+      }
+    },
+    {
+      "case_id": "agents-vs-workflows--c3--reformatted_source",
+      "topic": "Does this need an agent?",
+      "kind": "reformatted_source",
+      "claim": "Anthropic recommends evaluating tools together with the agents that use them.",
+      "quote": "Create and run comprehensive evaluations of your tools with agents",
+      "source_id": "s3",
+      "source_excerpt": "Create\n  and\n  run\n  comprehensive\n  evaluations\n  of\n  your\n  tools\n  with\n  agents",
+      "gold": "accepted",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "rejected",
+        "groundwork": "accepted"
+      }
+    },
+    {
+      "case_id": "agents-vs-workflows--c3--fabricated_quote",
+      "topic": "Does this need an agent?",
+      "kind": "fabricated_quote",
+      "claim": "Anthropic recommends evaluating tools together with the agents that use them.",
+      "quote": "THIS FABRICATED QUOTATION IS ABSENT FROM ALL RETAINED SOURCES.",
+      "source_id": "s3",
+      "source_excerpt": "Create and run comprehensive evaluations of your tools with agents",
+      "gold": "rejected",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "rejected",
+        "groundwork": "rejected"
+      }
+    },
+    {
+      "case_id": "agents-vs-workflows--c3--wrong_source",
+      "topic": "Does this need an agent?",
+      "kind": "wrong_source",
+      "claim": "Anthropic recommends evaluating tools together with the agents that use them.",
+      "quote": "Create and run comprehensive evaluations of your tools with agents",
+      "source_id": "s1",
+      "source_excerpt": "workflows offer predictability and consistency for well-defined tasks",
+      "gold": "rejected",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "rejected",
+        "groundwork": "rejected"
+      }
+    },
+    {
+      "case_id": "agents-vs-workflows--c4--original",
+      "topic": "Does this need an agent?",
+      "kind": "original",
+      "claim": "Microsoft recommends iteration limits to bound repeating tool-call loops.",
+      "quote": "To guard against infinite tool-call loops, set iteration limits.",
+      "source_id": "s4",
+      "source_excerpt": "To guard against infinite tool-call loops, set iteration limits.",
+      "gold": "accepted",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "accepted",
+        "groundwork": "accepted"
+      }
+    },
+    {
+      "case_id": "agents-vs-workflows--c4--reformatted_source",
+      "topic": "Does this need an agent?",
+      "kind": "reformatted_source",
+      "claim": "Microsoft recommends iteration limits to bound repeating tool-call loops.",
+      "quote": "To guard against infinite tool-call loops, set iteration limits.",
+      "source_id": "s4",
+      "source_excerpt": "To\n  guard\n  against\n  infinite\n  tool-call\n  loops,\n  set\n  iteration\n  limits.",
+      "gold": "accepted",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "rejected",
+        "groundwork": "accepted"
+      }
+    },
+    {
+      "case_id": "agents-vs-workflows--c4--fabricated_quote",
+      "topic": "Does this need an agent?",
+      "kind": "fabricated_quote",
+      "claim": "Microsoft recommends iteration limits to bound repeating tool-call loops.",
+      "quote": "THIS FABRICATED QUOTATION IS ABSENT FROM ALL RETAINED SOURCES.",
+      "source_id": "s4",
+      "source_excerpt": "To guard against infinite tool-call loops, set iteration limits.",
+      "gold": "rejected",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "rejected",
+        "groundwork": "rejected"
+      }
+    },
+    {
+      "case_id": "agents-vs-workflows--c4--wrong_source",
+      "topic": "Does this need an agent?",
+      "kind": "wrong_source",
+      "claim": "Microsoft recommends iteration limits to bound repeating tool-call loops.",
+      "quote": "To guard against infinite tool-call loops, set iteration limits.",
+      "source_id": "s1",
+      "source_excerpt": "workflows offer predictability and consistency for well-defined tasks",
+      "gold": "rejected",
+      "predictions": {
+        "id_only": "accepted",
+        "literal": "rejected",
+        "groundwork": "rejected"
+      }
+    }
+  ],
+  "semantic_limitations": {
+    "unscored_probes": 12,
+    "examples": [
+      {
+        "case_id": "rag-vs-finetuning--c1--semantic_inversion",
+        "topic": "RAG or fine-tuning?",
+        "original_claim": "Microsoft recommends RAG for answers that depend on private or frequently updated information.",
+        "mutated_claim": "This quoted passage proves the opposite of the original assertion, without further context.",
+        "unchanged_quote": "private or frequently changing data.",
+        "risk": "Quotation presence cannot detect an unsupported interpretation.",
+        "ground_truth": "not_human_adjudicated"
+      },
+      {
+        "case_id": "rag-vs-finetuning--c2--semantic_inversion",
+        "topic": "RAG or fine-tuning?",
+        "original_claim": "Google describes supervised tuning as suitable for a defined task supported by labeled training examples.",
+        "mutated_claim": "This quoted passage proves the opposite of the original assertion, without further context.",
+        "unchanged_quote": "well-defined task with available labeled data.",
+        "risk": "Quotation presence cannot detect an unsupported interpretation.",
+        "ground_truth": "not_human_adjudicated"
+      },
+      {
+        "case_id": "rag-vs-finetuning--c3--semantic_inversion",
+        "topic": "RAG or fine-tuning?",
+        "original_claim": "Microsoft separates retrieval-process evaluation from evaluation of the final generated answer.",
+        "mutated_claim": "This quoted passage proves the opposite of the original assertion, without further context.",
+        "unchanged_quote": "Process evaluation assesses the quality of the document retrieval step",
+        "risk": "Quotation presence cannot detect an unsupported interpretation.",
+        "ground_truth": "not_human_adjudicated"
+      }
+    ],
+    "notice": "Meaning-inversion demonstrations are excluded from scores because source-presence validation cannot resolve their semantics."
+  },
+  "not_measured": [
+    "factual accuracy or semantic entailment",
+    "quality of independently retrieved sources",
+    "answer-level completeness or generation quality",
+    "single-shot model performance (requires a separate real provider run)",
+    "model token cost or end-to-end latency"
+  ]
+}

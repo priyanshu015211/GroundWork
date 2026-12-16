@@ -56,6 +56,9 @@ export const api = {
   audit: (id, { download = false } = {}) => request(`/runs/${encodeURIComponent(id)}/audit${download ? '?download=true' : ''}`, { raw: download }),
   challenge: (id, { download = false } = {}) => request(`/runs/${encodeURIComponent(id)}/challenge${download ? '?download=true' : ''}`, { raw: download }),
   startChallenge: (id, body) => request(`/runs/${encodeURIComponent(id)}/challenge`, { method: 'POST', body }),
+  benchmark: ({ download = false } = {}) => request(`/benchmark${download ? '?download=true' : ''}`, { raw: download }),
+  benchmarkReviewTemplate: () => request('/benchmark/review-template', { raw: true }),
+  benchmarkRuns: () => request('/benchmark/runs'),
   evaluate: () => request('/evaluation'),
   export: (id, format) => request(`/runs/${encodeURIComponent(id)}/export?format=${encodeURIComponent(format)}`, { raw: true }),
 };

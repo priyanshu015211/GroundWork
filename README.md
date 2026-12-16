@@ -4,11 +4,7 @@
 
 An evidence-linked research workbench built with **React, FastAPI, and Python**. Start with a question, follow its research plan, and inspect the source excerpt behind each report citation.
 
-**[Live demo — GroundWork Research Studio](https://groundwork-research-studio.onrender.com/)** · [GitHub source](https://github.com/priyanshu015211/GroundWork)
-
-The public Render deployment is configured for the three **curated research demos**; it does not require visitors to sign in or use AI-provider keys. The free hosting instance can sleep when idle, and its SQLite history is not guaranteed to survive redeploys or restarts.
-
-[Quickstart](#quickstart) · [Architecture](docs/ARCHITECTURE.md) · [Demo sources](docs/DEMO_SOURCES.md) · [Verification](docs/VERIFICATION.md) · [Interview guide](docs/CAREER_GUIDE.md)
+[Live demo](https://groundwork-research-studio.onrender.com) · [Integrity Lab](docs/INTEGRITY_LAB.md) · [Claim Challenge](docs/CLAIM_CHALLENGE.md) · [Benchmark studio](docs/BENCHMARK_LAB.md) · [Quickstart](#quickstart) · [Architecture](docs/ARCHITECTURE.md) · [Demo sources](docs/DEMO_SOURCES.md) · [Verification](docs/VERIFICATION.md) · [Interview guide](docs/CAREER_GUIDE.md)
 
 GroundWork combines an adaptive research loop with deterministic provenance checks. A model plans questions, extracts candidate claims, reviews gaps, writes, and critiques. Application code controls source IDs, quote matching, citation integrity, budgets, cancellation, and persistence.
 
@@ -22,26 +18,13 @@ GroundWork combines an adaptive research loop with deterministic provenance chec
 
 These are clearly labeled **curated demo replays** with recorded primary-source excerpts and authored synthesis. They perform no model calls or searches. They run through the same evidence and citation validators used by live research. Custom questions require live mode.
 
-## Integrity Lab - challenge the evidence trail
-
-After any completed demo or live report, open **Integrity Lab** to audit source quotations,
-verify citation links, run four adversarial citation/quote tests, and inspect an explicit
-semantic-meaning blind spot. The simulations work on copies of the saved report and
-cannot alter its evidence. The per-run audit can be exported to JSON.
-
-A passing quote match is **not** factual verification. See [the Integrity Lab documentation](docs/INTEGRITY_LAB.md)
-and [the three-minute recruiter demo](docs/RECRUITER_DEMO_INTEGRITY.md).
-
-Run a reproducible command-line showcase with no API keys:
-
-```bash
-python -m scripts.integrity_showcase --json
-```
-
 ## Implemented features
 
 - **Research workspace:** new research, live progress, plan, report, evidence ledger, sources, interactive question–claim–source map, and activity log.
 - **Adaptive engine:** focused planning, Tavily retrieval, URL deduplication, structured claim extraction, gap review, follow-up research, synthesis, critique, and bounded revision.
+- **Integrity Lab:** per-report provenance audit, adversarial citation tampering probes, explicit semantic blind spots, a human-review queue, and downloadable audit JSON.
+- **Claim Challenge (Phase 1):** no-key evidence preflight plus an optional owner-only, bounded model-assisted review that searches for counter-evidence, validates proposed source quotations, and records provisional claim assessments. See [limitations and setup](docs/CLAIM_CHALLENGE.md).
+- **Evaluation Studio (Phase 2):** 48 repeatable constructed provenance cases, three baseline checkers, precision/recall/F1/confusion matrix, failure explorer, JSON export, blank human-review template, and an optional opt-in single-shot model experiment. **These are not human-reviewed factuality scores.** See [methods and limitations](docs/BENCHMARK_LAB.md).
 - **Evidence checks:** quotations must occur in their attributed source snapshot; report citations must resolve to matched claims. Unmatched candidates remain visible and are excluded from writing.
 - **Explicit limitations:** unresolved questions, conditional tradeoffs, model critique, and remaining gaps stay visible.
 - **Saved history:** SQLite persistence, session-scoped access, cancellation, restart recovery, and deletion.
@@ -50,6 +33,8 @@ python -m scripts.integrity_showcase --json
 - **Providers:** Gemini or Claude for generation; Tavily for search. Keys remain on the backend.
 - **Bounded work:** one active run per browser session, bounded process queue, source/round limits, timeouts, and transient-error retries.
 - **Delivery:** a prebuilt interface in the release ZIP, Docker configuration, automated tests, and GitHub Actions.
+
+Try **Integrity Lab / Claim Challenge** after completing any curated research case: it re-checks the evidence and demonstrates how an altered quotation or broken citation is detected, while deliberately exposing an interpretation attack that quote matching cannot detect.
 
 **A matched quote is not a fact check.** It proves that text appears in a stored source, not that the source is correct or that the claim is a valid interpretation. The evaluation page demonstrates this distinction.
 
@@ -148,6 +133,7 @@ With your virtual environment active, or using its Python executable:
 python -m pip install -r requirements-dev.txt
 python -m pytest -q
 python -m scripts.evaluate
+python -m scripts.integrity_showcase
 cd frontend
 npm test
 npm run build
@@ -175,7 +161,7 @@ For an internet deployment, use a container host with a persistent volume mounte
 
 This is intentionally a **single-process worker pool**. Do not increase Uvicorn workers or replicas against the same SQLite file: startup recovery and concurrency limits are process-local. A distributed queue and shared database are future scaling work.
 
-Public demo URL: **https://groundwork-research-studio.onrender.com/**. Verify the live `/api/health` response and complete a curated demo workflow after each deployment; then keep this link in the GitHub repository About section and your résumé.
+Public demo: https://groundwork-research-studio.onrender.com (deployment state should be verified after each push). Free-tier storage may be reset after service restarts.
 
 ## API
 
@@ -192,6 +178,8 @@ Interactive documentation: **/docs**. OpenAPI schema: **/openapi.json**.
 | `DELETE /api/runs/{id}` | Remove a finished run |
 | `GET /api/runs/{id}/export?format=html` | Download Markdown, HTML, or JSON |
 | `GET /api/evaluation` | Execute offline evaluation |
+| `GET /api/runs/{id}/audit` | Session-owned provenance audit and disposable stress tests |
+| `GET /api/runs/{id}/audit?download=true` | Export structured audit JSON |
 
 History uses an opaque HttpOnly cookie, not a user account. It is not synchronized across devices. Clearing the cookie removes that browser's access to prior history, while stored records remain on the server.
 
@@ -208,6 +196,7 @@ History uses an opaque HttpOnly cookie, not a user account. It is not synchroniz
 | `server/service.py` | Workers, progress, cancellation |
 | `server/store.py` | SQLite persistence and recovery |
 | `server/evaluation.py` | Executable offline evaluation |
+| `server/integrity_lab.py` | Per-run integrity analysis and disposable adversarial tests |
 | `frontend/src/` | React workbench and evidence interactions |
 | `tests/` | Backend, integration, and boundary checks |
 | `docs/` | Architecture, verification, sources, and presentation guide |
